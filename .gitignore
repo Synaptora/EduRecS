@@ -1,10 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Environment
+.env
+
+# Raw and intermediate datasets
 data/raw/
 data/interim/
 data/processed/
-*.parquet
-*.csv
-*.json
+
+# Jupyter
 .ipynb_checkpoints/
-__pycache__/
-.venv/
-.env
+
+# Temporary files
+*.log
