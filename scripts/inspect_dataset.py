@@ -1,4 +1,3 @@
-
 import json
 from pathlib import Path
 
@@ -32,7 +31,6 @@ def inspect_dataset(path: Path):
                 record = json.loads(line)
                 total_records += 1
 
-                # Display the first record
                 if total_records == 1:
                     print("\nFirst record:")
                     print(
