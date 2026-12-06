@@ -2,63 +2,60 @@
 import json
 from pathlib import Path
 
+
 DATA_PATH = Path(
     "data/raw/mooccubex/entities/course.json"
 )
 
 
 def inspect_dataset(path: Path):
+    """Inspect a JSONL dataset file."""
+
     print(f"File: {path}")
 
     if not path.exists():
         print("Dataset file not found!")
         return
 
-    print(f"File size: {path.stat().st_size / 1024**2:.2f} MB")
+    size_mb = path.stat().st_size / 1024**2
+    print(f"File size: {size_mb:.2f} MiB")
+
+    total_records = 0
 
     with path.open("r", encoding="utf-8") as file:
-        first_char = ""
+        for line_number, line in enumerate(file, start=1):
 
-        while char := file.read(1):
-            if not char.isspace():
-                first_char = char
-                break
+            if not line.strip():
+                continue
 
-        file.seek(0)
+            try:
+                record = json.loads(line)
+                total_records += 1
 
-        print(f"First non-whitespace character: {first_char!r}")
-
-        if first_char in ("[", "{"):
-            data = json.load(file)
-
-            print(f"Python type: {type(data).__name__}")
-
-            if isinstance(data, list):
-                print(f"Number of records: {len(data)}")
-
-                if data:
+                # Display the first record
+                if total_records == 1:
                     print("\nFirst record:")
-                    print(json.dumps(
-                        data[0],
-                        ensure_ascii=False,
-                        indent=2
-                    ))
+                    print(
+                        json.dumps(
+                            record,
+                            ensure_ascii=False,
+                            indent=2
+                        )
+                    )
 
-            elif isinstance(data, dict):
-                print(f"Top-level keys: {list(data.keys())}")
+                    print("\nRecord fields:")
+                    print(list(record.keys()))
 
-                print("\nFirst part of data:")
-                print(json.dumps(
-                    data,
-                    ensure_ascii=False,
-                    indent=2
-                )[:3000])
+            except json.JSONDecodeError as error:
+                print(
+                    f"Invalid JSON at line "
+                    f"{line_number}: {error}"
+                )
+                return
 
-        else:
-            print("Unknown format. Inspecting first lines:")
 
-            for _ in range(5):
-                print(file.readline().rstrip())
+    print("\nDATASET SUMMARY")
+    print(f"Total valid records: {total_records}")
 
 
 if __name__ == "__main__":
