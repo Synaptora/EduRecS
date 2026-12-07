@@ -22,6 +22,8 @@ def validate_courses(path: Path):
         return
 
     total_records = 0
+    parsed_records = 0
+    object_records = 0
     errors = Counter()
     warnings = Counter()
     course_ids = set()
@@ -32,20 +34,20 @@ def validate_courses(path: Path):
             if not line.strip():
                 continue
 
+            total_records += 1
+
             try:
                 course = json.loads(line)
             except json.JSONDecodeError:
                 errors["invalid_json"] += 1
                 continue
 
-            parset_records = 0
-
             if not isinstance(course, dict):
                 errors["invalid_record_type"] += 1
-                parset_records += 1
+                parsed_records += 1
                 continue
 
-            valid_structure_records += 1
+            object_records += 1
 
             for field, expected_type in REQUIRED_FIELDS.items():
 
@@ -58,7 +60,7 @@ def validate_courses(path: Path):
 
             course_id = course.get("id")
 
-            if isinstance(course_id, str) or not course_id.strip():
+            if not isinstance(course_id, str) or not course_id.strip():
                 errors["invalid_course_id"] += 1
 
             elif course_id in course_ids:
@@ -72,12 +74,23 @@ def validate_courses(path: Path):
             if isinstance(name, str) and not name.strip():
                 errors["empty_name"] += 1
 
-            about = course.get("about")
+            fields = course.get("field")
 
-            if about is None or (
-                isinstance(about, str) and not about.strip()
-            ):
-                warnings["empty_about"] += 1
+            if isinstance(fields, list):
+                if not fields:
+                    warnings["empty_field"] += 1
+
+                for field in fields:
+                    if not isinstance(field, str) or not field.strip():
+                        errors["invalid_field_item"] += 1
+
+            for field in ("about", "prerequisites"):
+                value = course.get(field)
+                if value is not None and not isinstance(value, str):
+                    errors[f'invalid_type_{field}'] += 1
+
+                elif field == "about" and (value is None or value.strip()):
+                    warnings["empty_about"] += 1
 
             resources = course.get("resource")
 
@@ -92,8 +105,11 @@ def validate_courses(path: Path):
                     resource_id = resource.get("resource_id")
                     resource_chapter = resource.get("chapter")
 
-                    if not isinstance(resource_titles, list) or not resource_titles.strip():
-                        warnings["missing_resource_titles"] += 1
+                    if not isinstance(resource_titles, list):
+                        errors["invalid_type_resource_titles"] += 1
+
+                    elif not resource_titles:
+                        warnings["empty_resource_titles"] += 1
 
                     if not isinstance(resource_id, str) or not resource_id.strip():
                         warnings["missing_resource_id"] += 1
@@ -102,7 +118,9 @@ def validate_courses(path: Path):
                         warnings["missing_resource_chapter"] += 1
 
     print("\n========== VALIDATION REPORT ==========")
-    print("Total records:", total_records)
+    print("Total non-empty lines:", total_records)
+    print("Parsed JSON records:", parsed_records)
+    print("Object records:", object_records)
     print("Unique course IDs:", len(course_ids))
 
     print("\nERRORS:")
