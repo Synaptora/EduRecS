@@ -38,11 +38,14 @@ def validate_courses(path: Path):
                 errors["invalid_json"] += 1
                 continue
 
-            total_records += 1
+            parset_records = 0
 
             if not isinstance(course, dict):
                 errors["invalid_record_type"] += 1
+                parset_records += 1
                 continue
+
+            valid_structure_records += 1
 
             for field, expected_type in REQUIRED_FIELDS.items():
 
@@ -55,11 +58,14 @@ def validate_courses(path: Path):
 
             course_id = course.get("id")
 
-            if isinstance(course_id, str):
-                if course_id in course_ids:
-                    errors["duplicate_id"] += 1
-                else:
-                    course_ids.add(course_id)
+            if isinstance(course_id, str) or not course_id.strip():
+                errors["invalid_course_id"] += 1
+
+            elif course_id in course_ids:
+                errors["duplicate_id"] += 1
+
+            else:
+                course_ids.add(course_id)
 
             name = course.get("name")
 
@@ -82,10 +88,18 @@ def validate_courses(path: Path):
                         errors["invalid_resource_structure"] += 1
                         continue
 
+                    resource_titles = resource.get("titles")
                     resource_id = resource.get("resource_id")
+                    resource_chapter = resource.get("chapter")
+
+                    if not isinstance(resource_titles, list) or not resource_titles.strip():
+                        warnings["missing_resource_titles"] += 1
 
                     if not isinstance(resource_id, str) or not resource_id.strip():
                         warnings["missing_resource_id"] += 1
+
+                    if not isinstance(resource_chapter, str) or not resource_chapter.strip():
+                        warnings["missing_resource_chapter"] += 1
 
     print("\n========== VALIDATION REPORT ==========")
     print("Total records:", total_records)
