@@ -343,6 +343,105 @@ The recommendation system must distinguish between observed interactions, inferr
 4. [MOOCCubeX — Data Organization Documentation](https://github.com/THU-KEG/MOOCCubeX/blob/main/docs/data-en.md)
 5. Yu et al. (2021). *MOOCCubeX: A Large Knowledge-centered Repository for Adaptive Learning in MOOCs*. Proceedings of CIKM 2021.
 
+## Course Dataset Analysis
+
+The `entities/course.json` file was analyzed using `scripts/analyze_courses.py`.
+
+### Dataset overview
+
+- File format: JSON Lines (JSONL)
+- File size: approximately 42.59 MiB
+- Total course records: 3,781
+- Unique course IDs: 3,781
+- Skipped records: 0
+- Unique educational fields: 81
+
+### Missing or empty values
+
+| Field | Count | Percentage |
+|---|---:|---:|
+| id | 0 | 0.00% |
+| name | 0 | 0.00% |
+| field | 3,234 | 85.53% |
+| prerequisites | 2,580 | 68.24% |
+| about | 89 | 2.35% |
+| resource | 0 | 0.00% |
+
+### Resource statistics
+
+| Metric | Value |
+|---|---:|
+| Total resource entries | 271,043 |
+| Unique resource IDs | 271,043 |
+| Video resource entries (V) | 203,718 |
+| Exercise resource entries (Ex) | 67,325 |
+| Average resources per course | 71.69 |
+| Median resources per course | 59 |
+| Minimum resources per course | 1 |
+| Maximum resources per course | 2,728 |
+
+### Implications for the recommendation model
+
+Course names and descriptions provide the most complete textual features for the initial content-based recommendation model.
+
+Educational fields will be used as supplementary features because 85.53% of course records have missing or empty field values.
+
+Courses with missing descriptions or educational fields will be retained.
+
+The initial recommendation model will use TF-IDF with character-level n-grams and cosine similarity.
+
+These statistics describe the locally downloaded course file rather than the entire MOOCCubeX dataset.
+---
+
+## Course Dataset Analysis
+
+The `entities/course.json` file was analyzed using `scripts/analyze_courses.py`.
+
+### Dataset overview
+
+- File format: JSON Lines (JSONL)
+- File size: approximately 42.59 MiB
+- Total course records: 3,781
+- Unique course IDs: 3,781
+- Skipped records: 0
+- Unique educational fields: 81
+
+### Missing or empty values
+
+| Field | Count | Percentage |
+|---|---:|---:|
+| id | 0 | 0.00% |
+| name | 0 | 0.00% |
+| field | 3,234 | 85.53% |
+| prerequisites | 2,580 | 68.24% |
+| about | 89 | 2.35% |
+| resource | 0 | 0.00% |
+
+### Resource statistics
+
+| Metric | Value |
+|---|---:|
+| Total resource entries | 271,043 |
+| Unique resource IDs | 271,043 |
+| Video resource entries (V) | 203,718 |
+| Exercise resource entries (Ex) | 67,325 |
+| Average resources per course | 71.69 |
+| Median resources per course | 59 |
+| Minimum resources per course | 1 |
+| Maximum resources per course | 2,728 |
+
+### Implications for the recommendation model
+
+Course names and descriptions provide the most complete textual features for the initial content-based recommendation model.
+
+Educational fields will be used as supplementary features because 85.53% of course records have missing or empty field values.
+
+Courses with missing descriptions or educational fields will be retained.
+
+The initial recommendation model will use TF-IDF with character-level n-grams and cosine similarity.
+
+These statistics describe the locally downloaded course file rather than the entire MOOCCubeX dataset.
+
 ---
 
 **Project:** EduRecS  
