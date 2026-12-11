@@ -444,6 +444,42 @@ These statistics describe the locally downloaded course file rather than the ent
 
 ---
 
+## Analysis of Duplicate Course Names
+
+During additional dataset analysis, 363 groups of courses with identical names were identified.
+
+It is important to note that identical course names do not necessarily indicate duplicate records.
+
+### Types of Duplicates
+
+- **Duplicate ID** — repeated course identifiers.
+- **Duplicate Name** — identical course names with different identifiers.
+- **Duplicate Resources** — overlapping identifiers of educational resources.
+
+### Analysis of Linear Algebra Courses
+
+To investigate whether courses with identical names represent duplicate records, 9 courses named "线性代数" (Linear Algebra) were examined.
+
+Results:
+
+- Number of courses analyzed: 9.
+- Total number of educational resources: 606.
+- Number of unique resource identifiers: 606.
+- No overlap was found between the resource ID sets of the analyzed courses.
+- The Jaccard similarity coefficient for all 36 course pairs was 0.
+
+### Conclusions
+
+The analysis demonstrates that courses with identical names may represent different educational offerings with independent sets of learning resources.
+
+Therefore, removing records based solely on identical course names is not recommended.
+
+All original courses and their identifiers are preserved.
+
+Future development of the recommendation system will consider recommendation diversity to avoid presenting users with multiple nearly identical recommendations.
+
+---
+
 **Project:** EduRecS  
 **Organization:** Synaptora — Intelligent Systems Lab  
 **Document status:** Initial Draft  
