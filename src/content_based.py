@@ -1,3 +1,4 @@
+import unicodedata
 import argparse
 import json
 from pathlib import Path
@@ -8,7 +9,12 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 DATA_PATH = Path("data/processed/courses.jsonl")
 
+def normalize_name(name: str) -> str:
+    """Normalize course names for duplicate filtering."""
 
+    name = unicodedata.normalize("NFKC", name)
+
+    return " ".join(name.casefold().split())
 class ContentBasedRecommender:
     """Recommend similar courses using textual metadata."""
 
@@ -48,6 +54,7 @@ class ContentBasedRecommender:
             self.vectorizer.fit_transform(texts)
         )
 
+
     def recommend(self, course_id: str, top_k: int = 5):
 
         if course_id not in self.course_index:
@@ -66,6 +73,13 @@ class ContentBasedRecommender:
         ranked_indices = similarity_scores.argsort()[::-1]
 
         recommendations = []
+        seen_names = set()
+
+        selected_name = normalize_name(
+            self.courses[index]["name"]
+        )
+
+        seen_names.add(selected_name)
 
         for candidate_index in ranked_indices:
 
@@ -79,6 +93,13 @@ class ContentBasedRecommender:
 
             course = self.courses[candidate_index]
 
+            normalized_name = normalize_name(course["name"])
+
+            if normalized_name in seen_names:
+                continue
+
+            seen_names.add(normalized_name)
+
             recommendations.append({
                 "course_id": course["course_id"],
                 "name": course["name"],
@@ -89,6 +110,7 @@ class ContentBasedRecommender:
                 break
 
         return recommendations
+
 
 
 def main():
